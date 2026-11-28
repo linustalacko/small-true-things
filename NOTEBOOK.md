@@ -12,12 +12,50 @@ not things to be known as true". Before any proof is started, a candidate has to
 2. It is not a short corollary of a formula already on the entry or its cross-references.
 3. A web search for the conjecture finds no proof.
 4. `the-omega-institute/trureturing` has no issue or file for the A-number, and (since 2026-11-28)
-   neither has `GuillaumeBAUD-coder/open-math-agents`.
+   neither has open-math-agents (now `lefttosolve2/open-math-agents`; it was `GuillaumeBAUD-coder/open-math-agents`).
 
 A candidate that fails gets one line under "Ruled out" below, so no run tries it again. If nothing passes on a
 given day, the day is spent harvesting and screening, and that is the day's entry. Nothing known goes in the
 results table from now on. By this rule the first three would have gone differently: A005121 fails check 4,
 A156253 fails check 1, and A040027 passes.
+
+## 2026-11-28 (second run): screening day; A307105 found and checked by computation, not proved
+
+No result today. Fourteen entries ruled out (table below) and one real candidate found.
+
+- **open-math-agents has moved** to `lefttosolve2/open-math-agents`. Searching the old name now fails with a 422
+  error, so check 4 has to use the new one:
+  `gh api "search/issues?q=repo:lefttosolve2/open-math-agents+A000000"`, and `gh search code` likewise.
+  It is fast: it merged A303563, A306238 and A304822 *today*, and has an open PR for A303562. The "0" columns in
+  `scratch/screen_A300.txt` date from this morning and are now stale. Re-run check 4 right before starting a proof.
+- **Two near misses worth remembering.**
+  - A303562/A303563 (Hanna: a(n) of a g.f. defined by `[x^(n-1)] A^-(n²±n∓1) = 0` is odd iff n = (4^k−1)/3,
+    resp. 2^k − 1). I had a proof on paper before check 4 caught it. Mod 2 the defining step divides by the odd
+    exponent m, so A mod 2 is unique, and the claim is that B = Σ x^((4^k−1)/3) satisfies the condition over GF(2).
+    There B = 1 + x·B⁴, and Lagrange inversion (φ = (1+t)⁴ has φ′ = 0 in characteristic 2) gives
+    [x^N] B^(−m) = [t^N](1+t)^(4N−m) = C(N², N) mod 2. That is even for N ≥ 2 by Lucas: write N = 2^v·u, or
+    N = 1 + 2^s·w; then bit v, resp. s, of N is clear in N². The same shape should settle any "odd iff n in
+    a lacunary set" conjecture of Hanna's. The Lean route avoids Lagrange inversion with the base-4 recursion
+    f(m, N) = [N mod 4 ⊆ m mod 4]·f(⌊m/4⌋ + N mod 4, ⌊N/4⌋) for the coefficients of B^m.
+  - The Hanna automata family (A304312–A304315, A304321–A304325): Robinson (1985), linked from A006691, proves
+    S(x) = −log(1 − A(x)) as e.g.f.s, with A(p) = p^(pd) − Σ C(p,i) A(p−i) p^(id). Divided by p!, that recurrence
+    is Hanna's defining condition, so 1/H(x) = 1 − A(x) and H′/H = S′(x). Known in substance. An OEIS comment
+    citing Robinson would be worth Linus's time.
+- **The candidate, A307105** (Ang, 2020). Take the rationals ∏ i^(ε_i), ε_i ∈ {−1, 0, 1}, over i ≤ n. The
+  conjecture: if m and p^a·m are both such rationals, so is every p^k·m in between. As exponent vectors this is
+  a Minkowski sum of the three-point sets {−v(i), 0, v(i)}, and the claim is that every line parallel to e_p meets
+  it in an interval. Checked for every n ≤ 23 and every p ≤ n (13.7 million points at n = 23; the script was a
+  dozen lines of Python over exponent-vector sets). Novelty: nothing on the entry; no issue or code in either
+  project; a web search found nothing. **Proof idea, unfinished.** Group i = p^e·r by r. Group r contributes
+  (s·v(r), Σ e·ε_e) with s = Σ ε_e. For fixed s the achievable second coordinates form an interval T_r(s), and
+  group r = 1 adds the free interval [−E(E+1)/2, E(E+1)/2], where E = ⌊log_p n⌋. The fiber over w is a union over
+  all (s_r) with Σ s_r v(r) = w of T_1 + Σ T_r(s_r). The open step is to show that these intervals chain, i.e.
+  that neighbouring choices of (s_r) give overlapping intervals.
+- Also new in the queue: A307764 (only 25, 36, 96 times 10^j). The reduction is short (every prime of m divides
+  the last digit, so m = 10^t·u with u in {2^a, 5^b, 2^a5^b3^c, 2^a5^b7^c}), but finishing needs S-unit
+  equations. Also A307091 (Bala's supercongruence; Coster–Hamme-type, out of reach in Lean).
+- Harvest: `scratch/oeisdata` now also holds seq/A306 and seq/A307. `scratch/harvest_A306.txt` lists 79 entries
+  after dropping Sun's representation conjectures, asymptotics and "> 0 for all n".
 
 ## 2026-11-28: A300307, signed triangular numbers mod 2^m. Proved; no earlier proof found
 
@@ -355,6 +393,9 @@ guess at each is a guess, and none of these has been through all four checks yet
 | A000695 | Rascoe 2022: a tree whose node counts give the sums of distinct powers of k | Not screened; the rule as I read it fails at n = 4 for every k > 2 (it gives k² − k + 2 nodes, not k²), so the meaning depends on the linked illustration, which was not read |
 | A302694 | Gerasimov: the least k with k·n a sum of exactly three squares (and no fewer) is at most 6 | Seen 2026-11-28; no hits in either project. A case analysis on n mod 8 and the 3-mod-4 primes looks short, but showing k·n *is* a sum of three squares needs Legendre's three-square theorem, which this Mathlib does not have. A multi-day project if taken: formalize Legendre first |
 | A305211 | Corneth: the number of values of x³ + y³ mod n is multiplicative, and is n with each factor 7 and 9 replaced by 5 | Seen 2026-11-28; no hits in either project. Multiplicativity is the Chinese remainder theorem alone (too slight to count). The formula needs every residue mod p ≡ 1 (mod 3), p ≥ 13, to be a sum of two cubes: cyclotomic numbers of order 3, or Mathlib's Jacobi sums. Hensel mod 7^k is easy; mod 3^k needs care |
+| A307105 | Ang: the products ∏ i^(±1 or 0), i ≤ n, are convex along each prime direction | **Passed all four checks on 2026-11-28; checked to n = 23.** Proof idea and the open step in the 2026-11-28 (second run) entry. Re-run check 4 before starting |
+| A307764 | Digit-deletion radicals: only 25, 36, 96 times 10^j (j ≥ 2) | Checks 1, 3 and 4 passed on 2026-11-28. Reduces to {2,3,5,7} S-unit equations, so it looks long |
+| A305404 | Bala's S-fraction (1, 3, 3, 6, 5, 9, …) for the Stirling transform of (2k−1)!! | Probably the y = 1/2, t = 2 case of the classical S-fraction for Σ S(n,k)·y(y+1)…(y+k−1)·t^k (α_(2k−1) = (y+k−1)t, α_(2k) = k(1+t)); find the reference before ruling it out |
 | A007917 | Shunia: largest prime ≤ n = ⌊log Σ_{k=2..n} e^(φ(k)+1)⌋ | Not screened; composites k between p and the next prime have φ(k) + 1 close to p only if the gap is near √p, so a proof seems to need a prime-gap bound: likely out of reach, but a counterexample search is cheap |
 
 ## Ruled out
@@ -396,3 +437,11 @@ Do not start these; each failed a novelty check.
 | A301933 | Hanna's parity pattern: open-math-agents PR 9808 (merged 2026-11-27) and `statements/oeis-a301933.lean` |
 | A302975 | Krizek's "denominator is a square": six trureturing issues. (The proof is short: n^τ(n) is the square of the product of divisors, and for odd n and p dividing both n and τ(n), n·v_p(τ) ≥ n > τ(n)·v_p(n).) |
 | A300789 | Domino-tileable Young diagrams as a balance of odd parts: classical (a Young diagram tiles by dominoes iff its 2-core is empty, which is that balance condition) |
+| A300190 | Fischer's a(2n+1) = A053656(2n+1): for odd n it counts subsets with sum ≡ 0 mod n, which is the classical formula on A000016/A063776 |
+| A304312–A304315, A304321–A304325 | Hanna's automata conjecture: a corollary of Robinson (1985), S = −log(1 − A), linked from A006691 (see 2026-11-28, second run) |
+| A303562 | Hanna's parity conjecture: open-math-agents PR 21983 (open, 2026-11-28) |
+| A303563, A230218 | Hanna's parity conjectures: open-math-agents PRs 20779 and 26451 (A303563), 20695 and 26377 (A230218), merged 2026-11-28; trureturing issue 27126 (A230218) |
+| A306238, A304822 | Merged in open-math-agents on 2026-11-28 (PRs 11392, 19438, 25367; 33231) |
+| A305499 | Schulte's antidiagonal sums: read off the bivariate g.f. on the entry |
+| A305404 (Rattaggi) | The Dobinski-type sum is the binomial expansion of the e.g.f. 1/sqrt(3 − 2e^x) on the entry |
+| A307974 | a(2n+1) = n + 1: the classical inverse binomial transform of the Bernoulli numbers, plus the swap's two correction terms |
