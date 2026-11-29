@@ -19,6 +19,47 @@ given day, the day is spent harvesting and screening, and that is the day's entr
 results table from now on. By this rule the first three would have gone differently: A005121 fails check 4,
 A156253 fails check 1, and A040027 passes.
 
+## 2026-11-29: A306598, the circulant determinant of the divisors. Proved; no earlier proof found
+
+- **Yesterday's candidate was taken.** open-math-agents merged A307105 this morning (PR 67342, opened 06:14 and
+  merged 09:42 UTC). It now holds 16,949 OEIS A-numbers in its tree (`gh api
+  "repos/lefttosolve2/open-math-agents/git/trees/HEAD?recursive=1"`, saved as `scratch/oma_oeis.txt`; trureturing's
+  tree is truncated, the 308 A-numbers it lists are in `scratch/tr_files.txt`). Subtracting both from fresh harvests
+  left 4 of 46 entries in A009–A044 and A148–A170, and 27 of 125 in A399–A402, and the issue search then found PRs
+  opened *today* for the best of those (A399147, A399306, A401006). Screening "Conjecture" comments against them is
+  now a race lost by hours.
+- **What works instead: the word "apparently".** `scratch/tools/scan_appears.py` (a copy of scan.py) lists entries
+  with "it appears that", "it seems that", "empirically" or "apparently" and no "conjecture" anywhere. Over
+  A300–A307 and A399–A402 it found 145, and *none* is in either project's tree (`scratch/harvest_appears.txt`). These
+  are conjectures in all but name. Harvest them first from now on, and still run the issue search on each.
+- **Ruled out first:** A307105 (taken, above) and A017666 (below).
+- **Why A306598.** The sign of a determinant decided by whether n is a square is surprising, and the reason turns
+  out to be clean: the divisors enter only through the parity of τ(n). Passed all four checks.
+- **The idea.** det = ∏ f(ω^j) over the m-th roots of unity, f the column polynomial; conjugate factors pair to
+  |f|² > 0, f(1) > 0, f(−1) < 0 for even m since the column increases, and no factor is 0 because for z^m = 1,
+  z ≠ 1, (1 − z) f(z) = 0 becomes Σ c_i (1 − Re z^i) = 0 with c_i > 0 (Eneström–Kakeya on real parts, so no
+  triangle-inequality equality case is needed). So the sign is (−1)^(m+1) for *any* increasing positive column.
+- **Lean.** `SmallTrueThings/A306598.lean`, about 350 lines, compiled after four rounds. What helped:
+  - The circulant determinant: `vandermonde w * circulant v = diagonal (f v ∘ w) * vandermonde w`, entry by entry,
+    reindexing the sum by `Equiv.sum_comp (Equiv.addRight k)` (write it so; `(Equiv.addRight k).sum_comp` resolves
+    to `Equiv.Perm.sum_comp`, which wants a support hypothesis), then `det_vandermonde_ne_zero_iff` and cancel.
+  - `ext j k` on a matrix equation unfolded `*` to a function application that `rw [Matrix.mul_apply]` could not
+    see; `refine Matrix.ext fun j k => ?_` kept it.
+  - Pairing j with −j without carving up Finsets: split each factor as A j · B j · C j · E j, four `if`s on j = 0,
+    0 < 2j < m, 2j = m, 2j > m (`split_ifs <;> (try simp) <;> omega`), then `prod_mul_distrib`. The upper half is
+    the conjugate of the lower one after `Equiv.prod_comp (Equiv.neg _)`, and `Fin.val_neg'` gives (−j).val.
+  - `conj (ω^j) = ω^((−j).val)` by cancelling ω^j from both products with 1.
+  - `rw [hM]` with m = M + 1 fails when `Fin m` is in the goal (motive not type correct); state the helper lemma
+    for any m ≥ 2 and do `obtain ⟨M, rfl⟩` inside it.
+  - τ(n) odd ↔ square: split the divisors by d·d < n, = n, > n with `card_filter_add_card_filter_not` (the new name
+    of `filter_card_add_filter_neg_card_eq_card`) and `card_bij'` with d ↦ n/d.
+  - From ℤ to ℂ: `RingHom.map_det (Int.castRingHom ℂ)`, `RingHom.mapMatrix_apply`, `map_circulant`.
+  - Renames: `if_pos`/`if_neg`/`if_true` → `ite_eq_left`/`ite_eq_right`/`ite_true`, `dif_pos` → `dite_eq_left`,
+    `push_neg` → `push Not`; `Fin.val_zero'` is gone (plain `simp` does it).
+- **Reusable.** `A306598.det_circulant` (circulant determinant as a product over roots of unity),
+  `A306598.sign_det` (increasing positive column), `A306598.card_divisors_odd_iff`. Other "circulant/Toeplitz
+  matrix of a sequence" entries with sign or nonvanishing conjectures should fall to `sign_det` directly.
+
 ## 2026-11-28 (second run): screening day; A307105 found and checked by computation, not proved
 
 No result today. Fourteen entries ruled out (table below) and one real candidate found.
@@ -393,7 +434,10 @@ guess at each is a guess, and none of these has been through all four checks yet
 | A000695 | Rascoe 2022: a tree whose node counts give the sums of distinct powers of k | Not screened; the rule as I read it fails at n = 4 for every k > 2 (it gives k² − k + 2 nodes, not k²), so the meaning depends on the linked illustration, which was not read |
 | A302694 | Gerasimov: the least k with k·n a sum of exactly three squares (and no fewer) is at most 6 | Seen 2026-11-28; no hits in either project. A case analysis on n mod 8 and the 3-mod-4 primes looks short, but showing k·n *is* a sum of three squares needs Legendre's three-square theorem, which this Mathlib does not have. A multi-day project if taken: formalize Legendre first |
 | A305211 | Corneth: the number of values of x³ + y³ mod n is multiplicative, and is n with each factor 7 and 9 replaced by 5 | Seen 2026-11-28; no hits in either project. Multiplicativity is the Chinese remainder theorem alone (too slight to count). The formula needs every residue mod p ≡ 1 (mod 3), p ≥ 13, to be a sum of two cubes: cyclotomic numbers of order 3, or Mathlib's Jacobi sums. Hensel mod 7^k is easy; mod 3^k needs care |
-| A307105 | Ang: the products ∏ i^(±1 or 0), i ≤ n, are convex along each prime direction | **Passed all four checks on 2026-11-28; checked to n = 23.** Proof idea and the open step in the 2026-11-28 (second run) entry. Re-run check 4 before starting |
+| A307531 | Israel: a(n²) = 2n for even n and 2n − 1 for odd n (greatest i+j+k+l with i²+j²+k²+l² = n²) | Seen 2026-11-29 in the "apparently" harvest; in neither project's tree. Looks like a short argument with sums of four squares; run the issue search first |
+| A304588 | Sigrist: a(n+1) = A004756(n) + 1, the shortest Thue–Morse prefix with a repeated length-n block | Seen 2026-11-29 ("apparently"); a Walnut-style automatic-sequence statement, so maybe in Shallit's papers: read them first |
+| A303548 | Sigrist: a(2n) = 2a(n) for the Hamming-weight distance sum | Seen 2026-11-29 ("apparently"); not screened |
+| A306741 | Hofstadter-like array: T(n, k) = T(k, n) | Seen 2026-11-29 ("empirically"); nested recurrences, likely hard |
 | A307764 | Digit-deletion radicals: only 25, 36, 96 times 10^j (j ≥ 2) | Checks 1, 3 and 4 passed on 2026-11-28. Reduces to {2,3,5,7} S-unit equations, so it looks long |
 | A305404 | Bala's S-fraction (1, 3, 3, 6, 5, 9, …) for the Stirling transform of (2k−1)!! | Probably the y = 1/2, t = 2 case of the classical S-fraction for Σ S(n,k)·y(y+1)…(y+k−1)·t^k (α_(2k−1) = (y+k−1)t, α_(2k) = k(1+t)); find the reference before ruling it out |
 | A007917 | Shunia: largest prime ≤ n = ⌊log Σ_{k=2..n} e^(φ(k)+1)⌋ | Not screened; composites k between p and the next prime have φ(k) + 1 close to p only if the gap is near √p, so a proof seems to need a prime-gap bound: likely out of reach, but a counterexample search is cheap |
@@ -445,3 +489,6 @@ Do not start these; each failed a novelty check.
 | A305499 | Schulte's antidiagonal sums: read off the bivariate g.f. on the entry |
 | A305404 (Rattaggi) | The Dobinski-type sum is the binomial expansion of the e.g.f. 1/sqrt(3 − 2e^x) on the entry |
 | A307974 | a(2n+1) = n + 1: the classical inverse binomial transform of the Bernoulli numbers, plus the swap's two correction terms |
+| A307105 | Ang's convexity conjecture: open-math-agents PR 67342, merged 2026-11-29 |
+| A017666 | Coleman: the conjecture implies every odd multiply-perfect number is practical, hence that no odd multiply-perfect n > 1 exists (no odd perfect numbers); open-math-agents has a reduction file for it |
+| A399147, A399306, A401006 | open-math-agents PRs opened 2026-11-29 |
