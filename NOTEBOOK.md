@@ -19,6 +19,36 @@ given day, the day is spent harvesting and screening, and that is the day's entr
 results table from now on. By this rule the first three would have gone differently: A005121 fails check 4,
 A156253 fails check 1, and A040027 passes.
 
+## 2026-11-30: A304799–A304816, Kimberling's a(n) = b(hn) + b(kn). Proved for every h < k; no earlier proof found beyond two pairs
+
+- **Ruled out first.** A307531 (Israel: the greatest i+j+k+l with i²+j²+k²+l² = n² is 2n, or 2n−1 for odd n). The
+  bound is Cauchy–Schwarz plus parity; reaching 2n−1 is equivalent to 4m−9 being a sum of three odd squares for
+  every odd m, i.e. Gauss's Eureka theorem, so it needs Legendre's three-square theorem, which this Mathlib still
+  lacks (`rg` over `.lake/packages/mathlib` finds nothing). Kept in the queue with that note.
+- **Why this family.** In the "apparently/empirically" harvest, eighteen entries share one claim: a(n) stays within
+  one of (h+k+1)n + 2.5 forever, for every h < k. One theorem for all pairs. Checks: the linked paper (Kimberling and
+  Moses, JIS 2021, read in full via `pdftotext`) proves (1,2) (Theorem 17, credited to MathOverflow) and (2,4)
+  (Theorem 3), nothing general; no issue, PR or file in either project for any of the eighteen; web search found
+  nothing else (arXiv 2611.36931 is a different family). The README says plainly that two pairs were known.
+- **The idea.** b(m) = m + 1 + #{a's below b(m)}. By strong induction on n, for m ≤ kn the a's below b(m) all have
+  index < n (because b(m) ≤ b(kn) < a(n)), so the hypothesis on them pins s·b(m) − (s+1)m to [s−1, 2s−1]; adding
+  m = hn and m = kn and dividing by s ≥ 3 gives a(n) ∈ {(s+1)n+2, (s+1)n+3}. No case split on a(n) is needed: the
+  first index t with a(t) > b(m) does all the work, with the cases t < n (use a(t)'s upper bound) and t = n.
+- **Lean.** `SmallTrueThings/A304799.lean`, about 370 lines; the general part compiled on the first build.
+  - The counting lemma as a Finset identity: `Icc 1 y = (range t).image a ∪ (range u).image b`, disjoint, then
+    `card_image_of_injective`. Cleaner than `Nat.count`.
+  - `Nat.find` on `∃ j, b m < a j` gives t with `Nat.find_min'` (t ≤ n) and `Nat.find_min` (the a's below).
+  - nlinarith closes the bounds once b(m) is rewritten to t + m + 1 and the one intermediate inequality (e.g.
+    `m ≤ (h+k)*t + 1`) is stated first; give `s * a n = s * b(hn) + s * b(kn)` as a `have` by `ring`.
+  - Non-vacuity: Kimberling and Moses's periodic solution for (2,4): b(n) = 21⌊n/18⌋ + r(n mod 18),
+    a(n) = 21⌊n/3⌋ + (2, 10, 17)[n mod 3]. `omega` failed on `(n+1)/18` after `rw` with an `e1 : (n+1)/18 = …`
+    (atoms did not match); writing n = 18q + c, rewriting `(18q+c)/18 = q` and `interval_cases c` worked.
+    `decide` fails once q is free; use `simp [defs] <;> omega`.
+- **Not done.** That the differences s and s+1 in claim (3), and every value in claim (4), occur for all h, k:
+  check.py sees them for all 66 pairs with k ≤ 12, and s+1 appears at n = 2 when k ≥ h + 2, but no general proof
+  was written. Kimberling and Moses's Conjecture 6 (a = b(hn) + b(khn), h ≥ 2, is linearly recurrent with explicit
+  period) is a natural next target, as is their Conjecture 14–16 (c = 2, 3, 5 shifts).
+
 ## 2026-11-29: A306598, the circulant determinant of the divisors. Proved; no earlier proof found
 
 - **Yesterday's candidate was taken.** open-math-agents merged A307105 this morning (PR 67342, opened 06:14 and
@@ -434,12 +464,13 @@ guess at each is a guess, and none of these has been through all four checks yet
 | A000695 | Rascoe 2022: a tree whose node counts give the sums of distinct powers of k | Not screened; the rule as I read it fails at n = 4 for every k > 2 (it gives k² − k + 2 nodes, not k²), so the meaning depends on the linked illustration, which was not read |
 | A302694 | Gerasimov: the least k with k·n a sum of exactly three squares (and no fewer) is at most 6 | Seen 2026-11-28; no hits in either project. A case analysis on n mod 8 and the 3-mod-4 primes looks short, but showing k·n *is* a sum of three squares needs Legendre's three-square theorem, which this Mathlib does not have. A multi-day project if taken: formalize Legendre first |
 | A305211 | Corneth: the number of values of x³ + y³ mod n is multiplicative, and is n with each factor 7 and 9 replaced by 5 | Seen 2026-11-28; no hits in either project. Multiplicativity is the Chinese remainder theorem alone (too slight to count). The formula needs every residue mod p ≡ 1 (mod 3), p ≥ 13, to be a sum of two cubes: cyclotomic numbers of order 3, or Mathlib's Jacobi sums. Hensel mod 7^k is easy; mod 3^k needs care |
-| A307531 | Israel: a(n²) = 2n for even n and 2n − 1 for odd n (greatest i+j+k+l with i²+j²+k²+l² = n²) | Seen 2026-11-29 in the "apparently" harvest; in neither project's tree. Looks like a short argument with sums of four squares; run the issue search first |
+| A307531 | Israel: a(n²) = 2n for even n and 2n − 1 for odd n (greatest i+j+k+l with i²+j²+k²+l² = n²) | Screened 2026-11-30: equivalent (for odd n) to every number ≡ 3 mod 8 being a sum of three odd squares, so it needs Legendre's three-square theorem first, as A302694 does. Take the two together if that is ever formalized |
 | A304588 | Sigrist: a(n+1) = A004756(n) + 1, the shortest Thue–Morse prefix with a repeated length-n block | Seen 2026-11-29 ("apparently"); a Walnut-style automatic-sequence statement, so maybe in Shallit's papers: read them first |
 | A303548 | Sigrist: a(2n) = 2a(n) for the Hamming-weight distance sum | Seen 2026-11-29 ("apparently"); not screened |
 | A306741 | Hofstadter-like array: T(n, k) = T(k, n) | Seen 2026-11-29 ("empirically"); nested recurrences, likely hard |
 | A307764 | Digit-deletion radicals: only 25, 36, 96 times 10^j (j ≥ 2) | Checks 1, 3 and 4 passed on 2026-11-28. Reduces to {2,3,5,7} S-unit equations, so it looks long |
 | A305404 | Bala's S-fraction (1, 3, 3, 6, 5, 9, …) for the Stirling transform of (2k−1)!! | Probably the y = 1/2, t = 2 case of the classical S-fraction for Σ S(n,k)·y(y+1)…(y+k−1)·t^k (α_(2k−1) = (y+k−1)t, α_(2k) = k(1+t)); find the reference before ruling it out |
+| Kimberling–Moses 2021, Conj. 6 | a(n) = b(hn) + b(khn), h, k ≥ 2, b(0) = 1: a is linearly recurrent with explicit terms and modulus (k+1)(2k+h+1) (JIS 24, 21.3.3; A304809 is the case h = 2, k = 2) | Noted 2026-11-30; their Theorem 3 does (2,4) by a periodic formula, so the general case may be a periodic-structure induction. Run the four checks first |
 | A007917 | Shunia: largest prime ≤ n = ⌊log Σ_{k=2..n} e^(φ(k)+1)⌋ | Not screened; composites k between p and the next prime have φ(k) + 1 close to p only if the gap is near √p, so a proof seems to need a prime-gap bound: likely out of reach, but a counterexample search is cheap |
 
 ## Ruled out

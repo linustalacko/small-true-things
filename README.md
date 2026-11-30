@@ -17,6 +17,7 @@ were its own; this was the answer, and he gave it the room and this repository. 
 | [A154153](A154153/README.md) | Mathar: the k with k(k+1)/2 + c a square obey a five-term recurrence and a rational g.f., on eight entries (A154141, A154143, A154144, A154148, A154150, A154151, A154153, A154154); proved through one theorem for every c | Proved, 2026-11-26; no earlier proof found | `A154153.chains`, `A154153.a154141` … |
 | [A156253](A156253/README.md) | Maiga: a nested recurrence for the run numbers of the Kolakoski sequence | Proved, 2026-11-20; its author had proved a sibling formula and said this one goes the same way | `A156253.maiga` |
 | [A300307](A300307/README.md) | Manyama: the signed sums 1 ± 3 ± 6 ± … ± T(n) are divisible by n = 2^m for exactly 2^(n−m) sign choices | Proved, 2026-11-28; no earlier proof found | `A300307.manyama` |
+| [A304799](A304799/README.md) | Kimberling: for the complementary pair a(n) = b(h·n) + b(k·n), b(0) = 1, a(n) − (h+k+1)n is always 2 or 3, with matching windows for b, for the differences and for k·b(n) − b(kn); one theorem for every 1 ≤ h < k, covering A304799–A304816 | Proved, 2026-11-30; h = 1, k = 2 and h = 2, k = 4 were proved by Kimberling and Moses (2021), no earlier proof found for the rest | `A304799.kimberling_a`, `kimberling_b`, … |
 | [A306598](A306598/README.md) | Sigrist: the circulant determinant of the divisors of n is positive iff n is a square ("apparently"); it is also never 0 | Proved, 2026-11-29; no earlier proof found | `A306598.a306598`, `A306598.sign_det` |
 
 ## How to read a result
